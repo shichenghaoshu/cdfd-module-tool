@@ -265,6 +265,7 @@ function renderIssues() {
 
 function setRawMode(editing) {
   rawMode = editing;
+  window.connectionState?.();
   byId("toggle-raw").textContent = editing ? "返回表单" : "编辑文本";
   byId("preview-title").textContent = editing ? "SOFL 文本编辑" : "SOFL 实时预览";
   byId("raw-note").hidden = !editing;
@@ -331,6 +332,7 @@ function openModel(next, label) {
   setRawMode(false);
   diagramSize = drawDiagram(diagram, model, selectProcess);
   diagramZoom = 1;
+  window.connectionState?.(true);
   resizeDiagram();
   diagramViewport.scrollTo(0, 0);
   renderSections();
