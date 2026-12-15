@@ -6,11 +6,30 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <title>CDFD 模块规格生成器</title>
+<style>
+    #connection-tools{padding:8px 14px;background:#edf6f2;color:#175849;font-size:14px;overflow-wrap:anywhere}
+    #link-form,#flow-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #link-form{margin-top:8px}
+    #flow-fields{flex:1 1 230px}
+    #flow-fields input{flex:1 1 106px;min-width:0;width:110px}
+    #connect[aria-pressed=true]{background:#006557;color:white}
+    #diagram.connecting .diagram-node,.diagram-port.outputs{cursor:crosshair;touch-action:none}
+    #diagram.connecting .diagram-node:hover>rect{stroke:#007d72;stroke-width:4}
+    #diagram.connecting .origin>rect{fill:#ffe6bb;stroke:#ac5c00;stroke-width:4}
+    #diagram.connecting .destination>rect{fill:#c5eadf;stroke:#00755d;stroke-width:4}
+    .diagram-port circle{stroke-width:2;paint-order:stroke}
+    .diagram-port:hover circle{r:8px}
+    #diagram-viewport{height:clamp(290px,48vh,565px);display:flex;align-items:safe center}
+    #diagram{flex:none}
+    .diagram-line{stroke-width:2.25}
+    .diagram-actions{justify-content:flex-end}
+    @media(max-width:650px){#diagram-viewport{height:310px}.diagram-actions{justify-content:flex-start}}
+  </style>
 </head>
 <body>
   <main>
     <h1>CDFD 模块规格生成器</h1>
-    <p class="lede">导入 CDFD，点击图中的过程框填写规格。</p>
+    <p class="lede">导入图或选择示例，连接节点并生成 SOFL 规格。</p>
 
     <section class="panel import-panel" aria-label="导入 CDFD">
       <div class="import-actions">
@@ -43,16 +62,29 @@
         <section class="panel diagram-panel" aria-labelledby="diagram-title">
           <div class="panel-header">
             <h2 id="diagram-title">CDFD 图</h2>
-            <div class="diagram-actions" aria-label="画布缩放">
+            <div class="diagram-actions" aria-label="画布工具">
+              <button type="button" id="connect" aria-pressed="false">连接节点</button>
+              <button type="button" id="undo-link" disabled>撤销连线</button>
               <button id="diagram-out" type="button" aria-label="缩小画布">−</button>
               <button id="diagram-in" type="button" aria-label="放大画布">＋</button>
               <button id="diagram-fit" type="button">适合窗口</button>
             </div>
           </div>
+          <div id="connection-tools">
+            <div id="connection-hint" role="status"></div>
+            <form id="link-form" hidden>
+              <div id="flow-fields">
+                <input id="flow-name" aria-label="数据流名称" placeholder="流名，如 result" autocomplete="off">
+                <input id="flow-type" aria-label="数据类型" placeholder="类型（可选）" autocomplete="off">
+              </div>
+              <button class="primary" id="link-submit" type="submit">确认连接</button>
+              <button type="button" id="link-cancel">重选</button>
+            </form>
+          </div>
           <div id="diagram-viewport" tabindex="0" aria-label="可滚动的 CDFD 画布">
             <svg id="diagram" role="group" aria-label="点击过程框填写规格"></svg>
           </div>
-          <p class="port-legend">I 输入端口 · O 输出端口</p>
+          <p class="port-legend">连接节点主体可新建端口，点选 I / O 可复用端口。按 Esc 退出。</p>
           <details class="process-list">
             <summary>过程列表</summary>
             <nav id="sections" aria-label="规格章节"></nav>
@@ -257,8 +289,9 @@
 
   <script src="cdfd.js"></script>
   <script src="sofl.js"></script>
-  <script src="diagram.js"></script>
-  <script src="app.js"></script>
+  <script src="diagram.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+  <script src="connections.js?v=2"></script>
   <script id="student-xml" type="application/xml">
 <cdfd module="StudentInformationSystem" behavior="CDFD_1">
   <actor id="user" name="User"/>
