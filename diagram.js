@@ -93,11 +93,11 @@ function arrangeDiagram(model) {
   };
   const columnHeight = column => column.reduce((total, id) => total + nodeHeight(id) + 54, -54);
   const maxHeight = Math.max(...columns.map(columnHeight));
-  const columnWidth = 332;
+  const columnWidth = 386;
   const boxes = new Map();
   const outgoingLength = Math.max(116, ...model.flows.filter(({element}) => !field(element, "to"))
     .map(({name}) => name.length * 10 + 24));
-  const storeClearance = Math.max(0, outgoingLength - (columnWidth - 206) + 22);
+  const storeClearance = Math.max(0, outgoingLength - (columnWidth - 242) + 22);
   columns.forEach((column, x) => {
     let y = (maxHeight - columnHeight(column)) / 2;
     for (const id of column) {
@@ -106,7 +106,7 @@ function arrangeDiagram(model) {
       boxes.set(id, {
         x: x * columnWidth + (node.kind === "store" ? storeClearance : 0),
         y,
-        width: node.kind === "process" ? 206 : 166,
+        width: node.kind === "process" ? 242 : 166,
         height
       });
       y += height + 54;
@@ -380,7 +380,7 @@ function drawDiagram(svg, model, activate) {
   const lines = diagramElement("g");
   const labels = diagramElement("g");
   svg.append(lines, labels);
-  for (const {points, type, route, label} of links) {
+  for (const {points, type, route, label, source, target} of links) {
     for (const {x, y} of points) include(x, y);
     const arrow = `url(#diagram-arrow-${type === "access" ? "access" : "flow"})`;
     const line = diagramElement("polyline", {
@@ -388,6 +388,12 @@ function drawDiagram(svg, model, activate) {
     });
     if (route?.twoWay) line.setAttribute("marker-start", arrow);
     lines.append(line);
+    for (const [id,point] of [[source,points[0]],[target,points[points.length-1]]]) {
+      if (id) continue;
+      const end = diagramElement("circle", {cx:point.x,cy:point.y,r:5,fill:"white",stroke:"#315849","stroke-width":2});
+      end.append(diagramElement("title", {}, "图外端点 · "+label));
+      lines.append(end);
+    }
     if (label) {
       const {x, y} = halfway(points);
       const labelWidth = label.length * 9;
@@ -399,7 +405,10 @@ function drawDiagram(svg, model, activate) {
   for (const [id, box] of boxes) {
     include(box.x, box.y);
     include(box.x + box.width, box.y + box.height);
-    svg.append(graphicsNode(model.nodes.get(id), box, ports.get(id), activate));
+    const node = graphicsNode(model.nodes.get(id), box, ports.get(id), activate);
+    node.dataset.nodeId = id;
+    node.setAttribute("aria-label",model.nodes.get(id).name);
+    svg.append(node);
   }
   const width = bounds.right - bounds.left + 44;
   const height = bounds.bottom - bounds.top + 44;
