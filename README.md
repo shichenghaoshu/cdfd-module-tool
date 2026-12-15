@@ -1,5 +1,15 @@
 # CDFD 模块规格生成器
 
+## 学生信息管理实训
+
+在 index.html 中点击「学生信息管理」，查看三个过程及七条数据流。先尝试填写前后置条件，再导入 [StudentInformationSystem.sofl](StudentInformationSystem.sofl) 对照完整示例。导入会替换当前填写内容，需保留草稿时请先导出。
+
+- 新增要求学号未占用且档案数少于 1000，更新和删除要求学号已存在。查询只有读权限。
+- 点击「复制规格」可复制当前预览或编辑中的文本。浏览器拒绝剪贴板访问时会全选文本，可按 Ctrl+C 或 ⌘C。
+- 验证方法：在副本中把查询的 `rd student_files` 改为 `wr student_files` 后再导入，应提示访问方式不一致。结构检查不验证谓词的业务语义。
+
+## 原工具使用方法
+
 将整个文件夹放在一起，用浏览器打开 [index.html](index.html)。页面可以离线运行。
 
 1. 选择 `.drawio` 原文件、draw.io 导出的 UTF-8 XML 或 CDFD XML。多页文件可以选择要导入的图页。也可以载入内置示例，或下载 [师生档案系统 draw.io 示例](student-teacher-cdfd.drawio) 再导入。
