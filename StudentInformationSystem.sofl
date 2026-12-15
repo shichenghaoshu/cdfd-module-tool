@@ -1,0 +1,69 @@
+module StudentInformationSystem;
+const MAX_STUDENTS = 1000;
+type String = seq of char;
+StudentId = nat;
+Operation = {<ADD>, <UPDATE>, <DELETE>, <QUERY>};
+Student = composed of
+student_id: StudentId
+name: String
+class_name: String
+end;
+Request = composed of
+operation: Operation
+student: Student
+end;
+var ext #student_files: map StudentId to Student;
+inv card dom(student_files) <= MAX_STUDENTS and
+forall[id: dom(student_files)](
+student_files(id).student_id = id and
+student_files(id).name <> "" and student_files(id).class_name <> "");
+behav CDFD_1;
+process Init()
+pre true
+post true
+end_process;
+process Receive_Command(request: Request)
+file_req: Request | query_req: StudentId
+pre request <> nil
+post (request.operation = <QUERY> and
+query_req = request.student.student_id and file_req = nil) or
+(request.operation <> <QUERY> and
+file_req = request and query_req = nil)
+end_process;
+process Maintain_Student_File(file_req: Request)
+file_result: String | file_error: String
+ext wr student_files
+pre file_req <> nil and file_req.operation <> <QUERY>
+post (CanMaintain(file_req, ~student_files) and file_error = nil and
+((file_req.operation inset {<ADD>, <UPDATE>} and
+student_files = override(~student_files,
+{file_req.student.student_id -> file_req.student}) and
+file_result = "Saved") or
+(file_req.operation = <DELETE> and
+student_files = domrb({file_req.student.student_id}, ~student_files) and
+file_result = "Deleted"))) or
+(not CanMaintain(file_req, ~student_files) and
+student_files = ~student_files and file_result = nil and
+file_error = "Invalid data, duplicate or missing ID, or capacity full")
+end_process;
+process Query_Information(query_req: StudentId)
+query_result: Student | query_error: String
+ext rd student_files
+pre query_req <> nil
+post (query_req inset dom(student_files) and
+query_result = student_files(query_req) and query_error = nil) or
+(query_req notin dom(student_files) and query_result = nil and
+query_error = "Student not found")
+end_process;
+function CanMaintain(q: Request, S: map StudentId to Student): bool
+== case q.operation of
+<ADD> -> q.student.student_id notin dom(S) and
+card dom(S) < MAX_STUDENTS and
+q.student.name <> "" and q.student.class_name <> "";
+<UPDATE> -> q.student.student_id inset dom(S) and
+q.student.name <> "" and q.student.class_name <> "";
+<DELETE> -> q.student.student_id inset dom(S);
+default -> false
+end_case
+end_function;
+end_module
