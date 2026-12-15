@@ -27,6 +27,7 @@
       </div>
       <div class="example-actions" role="group" aria-label="内置示例">
         <button id="load-example" type="button">载入师生档案系统示例</button>
+        <button id="load-student" type="button">学生信息管理</button>
         <button id="load-atm-example" type="button">ATM 示例（图 4.37）</button>
       </div>
       <label id="pages" hidden>
@@ -71,6 +72,7 @@
         <div class="panel-header">
           <h2 id="preview-title">SOFL 实时预览</h2>
           <div class="editor-actions">
+            <button id="copy-sofl" type="button" aria-live="polite">复制规格</button>
             <button id="cancel-raw" type="button" hidden>取消编辑</button>
             <button id="toggle-raw" type="button">编辑文本</button>
           </div>
@@ -257,5 +259,56 @@
   <script src="sofl.js"></script>
   <script src="diagram.js"></script>
   <script src="app.js"></script>
+  <script id="student-xml" type="application/xml">
+<cdfd module="StudentInformationSystem" behavior="CDFD_1">
+  <actor id="user" name="User"/>
+  <process id="receive" name="Receive_Command"/>
+  <process id="maintain" name="Maintain_Student_File"/>
+  <process id="query" name="Query_Information"/>
+  <store id="records" name="student_files" scope="existing" type="map StudentId to Student"/>
+  <flow from="user" to="receive" name="request" type="Request"/>
+  <flow from="receive" to="maintain" name="file_req" type="Request"/>
+  <flow from="receive" to="query" name="query_req" type="StudentId"/>
+  <flow from="maintain" name="file_result" type="String"/>
+  <flow from="maintain" name="file_error" type="String"/>
+  <flow from="query" name="query_result" type="Student"/>
+  <flow from="query" name="query_error" type="String"/>
+  <access process="maintain" store="records" mode="wr"/>
+  <access process="query" store="records" mode="rd"/>
+</cdfd>
+  </script>
+  <script>
+byId("load-student").addEventListener("click", () => {
+  loadExample(byId("student-xml").textContent, "学生信息管理示例", {
+    constants: "MAX_STUDENTS = 1000;",
+    typeDeclarations: [
+      "String = seq of char;",
+      "StudentId = nat;",
+      "Operation = {<ADD>, <UPDATE>, <DELETE>, <QUERY>};",
+      "Student = composed of", "  student_id: StudentId", "  name: String", "  class_name: String", "end;",
+      "Request = composed of", "  operation: Operation", "  student: Student", "end;"
+    ].join("\n"),
+    invariant: 'card dom(student_files) <= MAX_STUDENTS and\nforall[id: dom(student_files)](student_files(id).student_id = id and\nstudent_files(id).name <> "" and student_files(id).class_name <> "");'
+  });
+});
+
+// Copy the current draft, including unapplied text edits. Offline browsers may deny clipboard access.
+byId("copy-sofl").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  if (!editor.value.trim()) {
+    button.textContent = "请先载入图";
+  } else {
+    try {
+      await navigator.clipboard.writeText(editor.value);
+      button.textContent = "已复制";
+    } catch {
+      editor.focus();
+      editor.select();
+      button.textContent = "已全选，请手动复制";
+    }
+  }
+  setTimeout(() => { button.textContent = "复制规格"; }, 2500);
+});
+  </script>
 </body>
 </html>
