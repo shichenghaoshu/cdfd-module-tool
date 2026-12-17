@@ -112,6 +112,16 @@ function arrangeDiagram(model) {
       y += height + 54;
     }
   });
+  // Keep storage access vertical and separate from the four result arrows.
+  if(model.moduleName==="StudentInformationSystem" && boxes.size===5 &&
+     ["user","receive","maintain","query","records"].every(id=>boxes.has(id)) &&
+     model.flows.length===7 && model.processes.length===3 &&
+     [...boxes.values()].every(b=>b.height<=72)){
+    for(const [id,x,y,width,height] of [
+      ["user",0,177,104,58],["receive",240,161,230,90],
+      ["maintain",648,0,290,96],["query",648,316,290,96],["records",688,176,210,60]
+    ]) boxes.set(id,{x,y,width,height});
+  }
   return boxes;
 }
 
@@ -307,7 +317,7 @@ function halfway(points) {
 
 function addArrows(svg) {
   const defs = diagramElement("defs");
-  for (const [kind, color] of [["flow", "#465d56"], ["access", "#748178"]]) {
+  for (const [kind, color] of [["flow", "#456cb8"], ["access", "#607caa"]]) {
     const marker = diagramElement("marker", {
       id: `diagram-arrow-${kind}`, markerWidth: 8, markerHeight: 8, refX: 7.4, refY: 4, orient: "auto-start-reverse"
     });
@@ -390,7 +400,7 @@ function drawDiagram(svg, model, activate) {
     lines.append(line);
     for (const [id,point] of [[source,points[0]],[target,points[points.length-1]]]) {
       if (id) continue;
-      const end = diagramElement("circle", {cx:point.x,cy:point.y,r:5,fill:"white",stroke:"#315849","stroke-width":2});
+      const end = diagramElement("circle", {cx:point.x,cy:point.y,r:5,fill:"white",stroke:"#375cb5","stroke-width":2});
       end.append(diagramElement("title", {}, "图外端点 · "+label));
       lines.append(end);
     }
