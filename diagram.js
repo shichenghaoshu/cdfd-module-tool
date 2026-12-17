@@ -120,7 +120,7 @@ function normalizedLink(element) {
     const process = field(element, "process");
     const store = field(element, "store");
     const writing = field(element, "mode") === "wr";
-    return {source: writing ? process : store, target: writing ? store : process, type: "access", label: ""};
+    return {source: writing ? process : store, target: writing ? store : process, type: "access", label: writing ? "wr" : "rd"};
   }
   return {
     source: field(element, "from"), target: field(element, "to"),
