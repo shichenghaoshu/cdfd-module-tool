@@ -29,7 +29,7 @@ function parseXml(xml) {
 function readSources(xml, filename) {
   const root = parseXml(xml);
   if (root.tagName === "cdfd") {
-    return [{name: filename, load: () => buildModel(root)}];
+    return [{name: filename, load: () => buildModel(typeof normalizeGraph==="function"?normalizeGraph(root):root)}];
   }
   if (root.tagName === "mxGraphModel") {
     return [{name: filename, load: () => readDrawio(root, filename, "")}];
