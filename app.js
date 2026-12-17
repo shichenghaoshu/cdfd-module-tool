@@ -326,12 +326,14 @@ function resizeDiagram() {
 function openModel(next, label) {
   if (hasUnsavedChanges() && !window.confirm("切换或导入会替换当前未导出的修改。继续吗？")) return;
   model = next;
+  const sampleLabels = {"load-example":"师生档案系统示例","load-student":"学生信息管理示例","load-atm-example":"教材 ATM 示例"};
+  for(const [id,title] of Object.entries(sampleLabels))byId(id).setAttribute("aria-pressed",String(title===label));
   formDirty = false;
   byId("workspace").hidden = false;
   issues.open = false;
   setRawMode(false);
   diagramSize = drawDiagram(diagram, model, selectProcess);
-  diagramZoom = 1;
+  diagramZoom = diagramViewport.clientWidth < 560 ? Math.min(3, Math.max(1, diagramSize.width * .72 / diagramViewport.clientWidth)) : 1;
   window.connectionState?.(true);
   resizeDiagram();
   diagramViewport.scrollTo(0, 0);
