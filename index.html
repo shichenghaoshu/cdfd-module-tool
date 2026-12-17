@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <title>CDFD 模块规格生成器</title>
+  <title>基于CDFD的规格说明框架构建</title>
 <style>
     #connection-tools{padding:8px 14px;background:#edf6f2;color:#175849;font-size:14px;overflow-wrap:anywhere}
     #link-form,#flow-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -25,10 +25,16 @@
     .diagram-actions{justify-content:flex-end}
     @media(max-width:650px){#diagram-viewport{height:310px}.diagram-actions{justify-content:flex-start}}
   </style>
-</head>
+<style>
+#audit-panel{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+#audit-panel summary{cursor:pointer;font-weight:650;color:#175849}
+#audit-xml,#audit-result{font:14px/1.6 var(--mono);width:100%;height:240px;padding:12px;margin:0;overflow:auto;background:#f7faf9;border:1px solid var(--line);border-radius:8px}
+#audit-result{white-space:pre-wrap;overflow-wrap:anywhere}
+.audit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin:12px 0}
+</style></head>
 <body>
   <main>
-    <h1>CDFD 模块规格生成器</h1>
+    <h1>基于CDFD的规格说明框架构建</h1>
     <p class="lede">导入图或选择示例，连接节点并生成 SOFL 规格。</p>
 
     <section class="panel import-panel" aria-label="导入 CDFD">
@@ -54,6 +60,17 @@
         <select id="page-select"><option value="">请选择图页</option></select>
       </label>
       <p class="hint" id="format-hint">先载入示例或导入 CDFD，再导入对应的 .sofl 文件。</p>
+      <details id="audit-panel">
+        <summary>结构与分层检查　·　存储访问、控制信号、父子图一致性</summary>
+        <p class="hint">选择示例或粘贴 XML。用 process 的 decomposes 指定子模块。分析仅检查结构，不执行谓词。下方 XML 与画布独立，载入当前图会替换文本。</p>
+        <div class="example-actions">
+          <button id="audit-sample">分层示例</button><button id="audit-bad">错误示例</button>
+          <button id="audit-current">载入当前图</button><button id="audit-run" class="primary">检查 XML</button>
+          <button id="audit-download">下载检查区 XML</button>
+        </div>
+        <div class="audit-grid"><textarea id="audit-xml" aria-label="待检查 XML" spellcheck="false" wrap="off" placeholder="粘贴 cdfd 或 cdfd-project XML"></textarea><pre id="audit-result" role="status">点「分层示例」查看父子图和存储访问。</pre></div>
+        <select id="audit-page" aria-label="选择模块"></select> <button id="audit-open" disabled>在画布打开所选图</button>
+      </details>
       <p id="status" role="status">等待导入</p>
     </section>
 
@@ -74,7 +91,7 @@
             <div id="connection-hint" role="status"></div>
             <form id="link-form" hidden>
               <div id="flow-fields">
-                <input id="flow-name" aria-label="数据流名称" placeholder="流名，如 result" autocomplete="off">
+                <select id="flow-kind" aria-label="流类别"><option value="data">数据流</option><option value="signal">控制流 sign</option></select><input id="flow-name" aria-label="数据流名称" placeholder="流名，如 result" autocomplete="off">
                 <input id="flow-type" aria-label="数据类型" placeholder="类型（可选）" autocomplete="off">
               </div>
               <button class="primary" id="link-submit" type="submit">确认连接</button>
@@ -287,11 +304,42 @@
 </mxGraphModel>
   </script>
 
-  <script src="cdfd.js"></script>
+  <script src="cdfd.js?v=3"></script>
   <script src="sofl.js"></script>
-  <script src="diagram.js?v=2"></script>
-  <script src="app.js?v=2"></script>
-  <script src="connections.js?v=2"></script>
+  <script src="diagram.js?v=3"></script>
+  <script id="hierarchy" type="application/xml"><cdfd-project>
+<cdfd module="StudentInformationSystem" behavior="CDFD_1">
+  <actor id="user" name="User"/>
+  <process id="receive" name="Receive_Command"/>
+  <process id="maintain" name="Maintain_Student_File"/>
+  <process id="query" name="Query_Information" decomposes="QueryDetail"/>
+  <data-store id="records" name="student_files" scope="existing" type="map StudentId to Student"/>
+  <flow from="user" to="receive" name="request" type="Request"/>
+  <flow from="receive" to="maintain" name="file_req" type="Request"/>
+  <flow from="receive" to="query" name="query_req" type="StudentId"/>
+  <flow from="maintain" name="file_result" type="String"/>
+  <flow from="maintain" name="file_error" type="String"/>
+  <flow from="query" name="query_result" type="Student"/>
+  <flow from="query" name="query_error" type="String"/>
+  <store-flow from="maintain" to="records" mode="wr"/>
+  <store-flow from="records" to="query" mode="rd"/>
+</cdfd>
+<cdfd module="QueryDetail" behavior="CDFD_2">
+  <process id="check" name="Check_ID"/>
+  <process id="find" name="Find_Record"/>
+  <data-store id="records" name="student_files" scope="external" type="map StudentId to Student"/>
+  <flow to="check" name="query_req" type="StudentId"/>
+  <flow from="check" to="find" name="checked_id" type="StudentId" in-port="lookup"/>
+  <flow from="check" to="find" name="ready" kind="signal" type="sign" in-port="lookup"/>
+  <flow from="find" name="query_result" type="Student"/>
+  <flow from="find" name="query_error" type="String"/>
+  <store-flow from="records" to="find" mode="rd"/>
+</cdfd>
+</cdfd-project></script>
+  <script src="analysis.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+  <script>const showAnalysis = setupAnalysis();</script>
+  <script src="connections.js?v=3"></script>
   <script id="student-xml" type="application/xml">
 <cdfd module="StudentInformationSystem" behavior="CDFD_1">
   <actor id="user" name="User"/>
