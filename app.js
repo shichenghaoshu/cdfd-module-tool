@@ -377,6 +377,11 @@ fileInput.addEventListener("change", async () => {
   try {
     const xml = new TextDecoder("utf-8", {fatal: true}).decode(await file.arrayBuffer());
     if (request !== importRequest) return;
+    if (typeof showAnalysis==="function" && parseXml(xml).tagName==="cdfd-project") {
+      showAnalysis(xml);
+      setStatus("已载入检查区，请选择父图或子图后打开。");
+      return;
+    }
     sources = readSources(xml, file.name);
     sourceFile = file.name;
     if (sources.length === 1) {
@@ -513,6 +518,6 @@ byId("download-graph").addEventListener("click", () => {
     }
     return;
   }
-  download(`${model.moduleName.trim()}-cdfd.xml`, exportGraph(model), "application/xml;charset=utf-8");
+  download(`${model.moduleName.trim()}-cdfd.xml`, typeof publicGraph==="function" ? new XMLSerializer().serializeToString(publicGraph(model)) : exportGraph(model), "application/xml;charset=utf-8");
   setStatus("已导出 CDFD XML。");
 });
