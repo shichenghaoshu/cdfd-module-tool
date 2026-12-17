@@ -329,14 +329,14 @@
   <process id="find" name="Find_Record"/>
   <data-store id="records" name="student_files" scope="external" type="map StudentId to Student"/>
   <flow to="check" name="query_req" type="StudentId"/>
-  <flow from="check" to="find" name="checked_id" type="StudentId" in-port="lookup"/>
-  <flow from="check" to="find" name="ready" kind="signal" type="sign" in-port="lookup"/>
+  <flow from="check" to="find" name="checked_id" type="StudentId" in-port="lookup" out-port="verified"/>
+  <flow from="check" to="find" name="ready" kind="signal" type="sign" in-port="lookup" out-port="verified"/>
   <flow from="find" name="query_result" type="Student"/>
   <flow from="find" name="query_error" type="String"/>
   <store-flow from="records" to="find" mode="rd"/>
 </cdfd>
 </cdfd-project></script>
-  <script src="analysis.js?v=3"></script>
+  <script src="analysis.js?v=4"></script>
   <script src="app.js?v=3"></script>
   <script>const showAnalysis = setupAnalysis();</script>
   <script src="connections.js?v=3"></script>
