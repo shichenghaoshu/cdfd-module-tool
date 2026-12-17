@@ -1,4 +1,13 @@
-# CDFD 模块规格生成器
+# 基于CDFD的规格说明框架构建
+
+[在线工具](https://shichenghaoshu.github.io/cdfd-module-tool/) · [分层 XML 示例](student-hierarchy.xml)
+
+展开「结构与分层检查」，点「分层示例」查看正常的两层模型。点「错误示例」会同时显示查询结果类型冲突和子图写权限越界。选择模块后可在画布打开对应图。检查区的 XML 独立保存，画布导出只包含当前图。修改子图后需将导出的 cdfd 替换到项目中再检查。
+
+- 本项目的 XML 约定使用 `data-store` 声明存储，`store-flow` 表示访问。存储指向过程是 rd，过程指向存储是 wr。仍可导入旧 store/access。存储访问在 SOFL 中对应 ext，不进入普通输入输出端口。
+- 连线时可选控制流，虚线的类型固定为 sign。程序检查信号声明及边界匹配，不模拟时序、死锁或谓词执行。
+- cdfd-project 包含多张 cdfd，父过程通过 decomposes 指向子图模块名。检查器逐层核对同名边界流的方向、类型和种类，比较继承存储与汇总权限，检查引用缺失和递归分解。未提供显式映射的 draw.io 多页文件仅逐页解析。
+- 单图可点击「载入当前图」核对存储、信号、重复连线及孤立过程。语法或端点错误会中止解析。结构检查不证明业务正确性。
 
 ## 学生信息管理实训
 
@@ -45,11 +54,11 @@
     <input-port id="lookup"/>
     <output-port id="result"/>
   </process>
-  <store id="records" name="student_file" scope="existing"/>
+  <data-store id="records" name="student_file" scope="existing"/>
   <flow from="student" to="query" name="student_id" in-port="lookup" type="string"/>
   <flow from="student" to="query" name="class_id" in-port="lookup" type="string"/>
   <flow from="query" to="student" name="student_info" out-port="result"/>
-  <access process="query" store="records" mode="rd"/>
+  <store-flow from="records" to="query" mode="rd"/>
 </cdfd>
 ```
 
@@ -57,3 +66,4 @@
 - `in-port` 引用目标过程的 `<input-port>`，`out-port` 引用源过程的 `<output-port>`。ID 在所属过程和方向内唯一。示例中两条输入流都引用 `lookup`，所以 SOFL 中用逗号连接。两个不同端口在 SOFL 中用 `|` 分隔。
 - 如果过程为某一方向声明了端口，该方向的连接需要引用已声明的端口，每个端口至少连接一条数据流。旧 XML 若没有端口声明，工具仍识别已有的 `in-port` 和 `out-port`。缺少这些属性时，同一过程同一方向的不同流名各占一个端口，同名分支共用端口。导出图结构 XML 会补齐端口声明及引用。
 - `kind="signal"` 表示控制信号。`scope="local"` 会生成 `Init` 规格。未提供的数据类型和存储范围可以在表单中补填。
+
