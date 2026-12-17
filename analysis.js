@@ -68,6 +68,16 @@ function auditGraphs(models){
         ports.set(key,signature(f));
       }
     }
+    // A consumer cannot assume simultaneous production across alternative output groups.
+    const pairs=new Map();
+    for(const f of m.flows){
+      if(!f.inPort || !f.outPort) continue;
+      const a=field(f.element,"from"),b=field(f.element,"to");
+      const key=JSON.stringify([a,b,f.inPort]);
+      const first=pairs.get(key);
+      if(first && first.outPort!==f.outPort)warn(m,first.name+" 和 "+f.name+" 在 "+b+" 同组输入，但在 "+a+" 分属不同输出端口，请核对使能条件");
+      else pairs.set(key,f);
+    }
     const access=new Map();
     for(const e of m.root.children)if(e.tagName==="access"){
       const p=field(e,"process"),s=field(e,"store"),k=JSON.stringify([p,s]),mode=field(e,"mode");
