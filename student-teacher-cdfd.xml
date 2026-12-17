@@ -49,9 +49,9 @@
     <output-port id="O1"/>
     <output-port id="O2"/>
   </process>
-  <store id="users" name="user_file" scope="existing"/>
-  <store id="students" name="student_file" scope="existing"/>
-  <store id="teachers" name="teacher_file" scope="existing"/>
+  <data-store id="users" name="user_file" scope="existing"/>
+  <data-store id="students" name="student_file" scope="existing"/>
+  <data-store id="teachers" name="teacher_file" scope="existing"/>
   <flow from="admin" to="receive" name="admin_request" kind="signal" in-port="I1"/>
   <flow from="student" to="receive" name="student_request" kind="signal" in-port="I2"/>
   <flow from="teacher" to="receive" name="teacher_request" kind="signal" in-port="I3"/>
@@ -76,13 +76,13 @@
   <flow from="modify-teacher" name="teacher_modify_error" out-port="O2"/>
   <flow from="query-teacher" name="teacher_info" out-port="O1"/>
   <flow from="query-teacher" name="teacher_query_error" out-port="O2"/>
-  <access process="validate" store="users" mode="rd"/>
-  <access process="add-student" store="students" mode="wr"/>
-  <access process="add-student" store="users" mode="wr"/>
-  <access process="modify-student" store="students" mode="wr"/>
-  <access process="query-student" store="students" mode="rd"/>
-  <access process="add-teacher" store="teachers" mode="wr"/>
-  <access process="add-teacher" store="users" mode="wr"/>
-  <access process="modify-teacher" store="teachers" mode="wr"/>
-  <access process="query-teacher" store="teachers" mode="rd"/>
+  <store-flow from="users" to="validate" mode="rd"/>
+  <store-flow from="add-student" to="students" mode="wr"/>
+  <store-flow from="add-student" to="users" mode="wr"/>
+  <store-flow from="modify-student" to="students" mode="wr"/>
+  <store-flow from="students" to="query-student" mode="rd"/>
+  <store-flow from="add-teacher" to="teachers" mode="wr"/>
+  <store-flow from="add-teacher" to="users" mode="wr"/>
+  <store-flow from="modify-teacher" to="teachers" mode="wr"/>
+  <store-flow from="teachers" to="query-teacher" mode="rd"/>
 </cdfd>
