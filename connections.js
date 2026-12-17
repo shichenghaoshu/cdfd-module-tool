@@ -2,6 +2,8 @@
 (() => {
   const toggle = byId("connect"), undo = byId("undo-link"), hint = byId("connection-hint");
   const formLink = byId("link-form"), name = byId("flow-name"), type = byId("flow-type");
+  const kind=byId("flow-kind");
+  if(kind) kind.onchange=()=>{type.disabled=kind.value==="signal";type.value=type.disabled?"sign":"";};
   let active = false, source, target, drag, history = [];
   const nodes = () => [...diagram.querySelectorAll(".diagram-node")];
   const tell = message => { hint.textContent = message; };
@@ -50,6 +52,7 @@
     byId("flow-fields").hidden = access;
     name.required = !access;
     name.value = type.value = "";
+    if(kind){kind.value="data";kind.onchange();}
     formLink.hidden = false;
     tell(source.node.name + " → " + p.node.name + (access ? (p.node.kind === "store" ? " · 写入 wr" : " · 读取 rd") : ""));
     (access ? byId("link-submit") : name).focus({preventScroll:true});
@@ -66,7 +69,7 @@
     } else {
       const label = identifier(name.value.trim(),"数据流名称");
       if (model.flows.some(f=>f.name===label)) throw Error("流名已存在，请换一个名称。");
-      const attrs = {from:a.id,to:b.id,name:label,type:type.value.trim()};
+      const attrs = {from:a.id,to:b.id,name:label,kind:kind?.value==="signal"?"signal":"data",type:type.value.trim()};
       for (const [p,dir,key] of [[a,"output-port","out-port"],[b,"input-port","in-port"]]) {
         if (p.node.kind !== "process") continue;
         const el = entries.find(e=>e.tagName==="process" && field(e,"id")===p.id);
