@@ -1,0 +1,29 @@
+<cdfd-project>
+<cdfd module="StudentInformationSystem" behavior="CDFD_1">
+  <actor id="user" name="User"/>
+  <process id="receive" name="Receive_Command"/>
+  <process id="maintain" name="Maintain_Student_File"/>
+  <process id="query" name="Query_Information" decomposes="QueryDetail"/>
+  <data-store id="records" name="student_files" scope="existing" type="map StudentId to Student"/>
+  <flow from="user" to="receive" name="request" type="Request"/>
+  <flow from="receive" to="maintain" name="file_req" type="Request"/>
+  <flow from="receive" to="query" name="query_req" type="StudentId"/>
+  <flow from="maintain" name="file_result" type="String"/>
+  <flow from="maintain" name="file_error" type="String"/>
+  <flow from="query" name="query_result" type="Student"/>
+  <flow from="query" name="query_error" type="String"/>
+  <store-flow from="maintain" to="records" mode="wr"/>
+  <store-flow from="records" to="query" mode="rd"/>
+</cdfd>
+<cdfd module="QueryDetail" behavior="CDFD_2">
+  <process id="check" name="Check_ID"/>
+  <process id="find" name="Find_Record"/>
+  <data-store id="records" name="student_files" scope="external" type="map StudentId to Student"/>
+  <flow to="check" name="query_req" type="StudentId"/>
+  <flow from="check" to="find" name="checked_id" type="StudentId" in-port="lookup"/>
+  <flow from="check" to="find" name="ready" kind="signal" type="sign" in-port="lookup"/>
+  <flow from="find" name="query_result" type="Student"/>
+  <flow from="find" name="query_error" type="String"/>
+  <store-flow from="records" to="find" mode="rd"/>
+</cdfd>
+</cdfd-project>
